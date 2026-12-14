@@ -311,7 +311,7 @@ begin
 end;
 
 // Son sayfada ekran okuyucu yalnızca odaktaki öğeyi okuyordu. Görünmez bir pencere bir an açılıp kapanır; yardımcıya
-// dönülünce ekran okuyucu önce sayfanın metnini, sonra odağı okur (başka bir programım kurulumundaki çözüm).
+// dönülünce ekran okuyucu önce sayfanın metnini, sonra odağı okur.
 procedure CurPageChanged(CurPageID: Integer);
 begin
   if CurPageID = KipSayfasi.ID then
