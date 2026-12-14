@@ -45,7 +45,10 @@ internal static class Program
             if (verb == Verb.StartHidden) return;
             AllowSetForegroundWindow(-1); // açık pencere öne gelebilsin
             if (!InstanceChannel.Send(storage.InstanceKey, request))
-                MessageBox.Show("Dinlet zaten açık ama yanıt vermiyor.", "Dinlet", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            {
+                InitializeUi();
+                MessageDialog.Warn(null, "Dinlet zaten açık ama yanıt vermiyor.", "Dinlet");
+            }
             return;
         }
 
@@ -84,8 +87,8 @@ internal static class Program
             note = $"\n\nHatanın ayrıntısı şu dosyada: {file}";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        MessageBox.Show(Form.ActiveForm, "Beklenmeyen bir hata oldu, son yaptığınız işlem tamamlanamadı. Dinlet çalışmayı sürdürüyor." + note,
-            "Dinlet", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageDialog.Warn(Form.ActiveForm, "Beklenmeyen bir hata oldu, son yaptığınız işlem tamamlanamadı. Dinlet çalışmayı sürdürüyor." + note,
+            "Dinlet");
         _telling = false;
     }
 
@@ -95,7 +98,7 @@ internal static class Program
     /// </summary>
     internal static void LeaveFolder() => Environment.CurrentDirectory = Environment.SystemDirectory;
 
-    private static void InitializeUi()
+    internal static void InitializeUi()
     {
         ApplicationConfiguration.Initialize();
         Application.SetColorMode(SystemColorMode.Dark);

@@ -344,7 +344,8 @@ public class AppTests
     [Fact]
     public void Pencere_kapatilinca_tercihe_gore_gizlenir_ya_da_kapanir() => WithForm(form =>
     {
-        form.Player.Settings.ExplorerMenuAsked = true;
+        form.Player.Settings.ExplorerMenu = false; // sınama Windows kayıtlarına yazmasın
+        form.Player.Settings.OpenWith = false;
         form.Player.Settings.AnnounceBackground = false;
         bool closed = false;
         form.FormClosed += (_, _) => closed = true;
@@ -418,6 +419,22 @@ public class AppTests
         item.PerformClick();
         Assert.Equal(1, runs);
     });
+
+    [Theory]
+    [InlineData("Bir.\n\nİki", "Bir. İki")]
+    [InlineData("Silinsin mi?\n\nListe, 3 tane\nYer imi\n\nGeri alınamaz.", "Silinsin mi? Liste, 3 tane, Yer imi, Geri alınamaz.")]
+    public void Uyari_metni_tek_satirda_okunur(string text, string spoken) => Assert.Equal(spoken, DialogBase.OneLine(text));
+
+    /// <summary>Windows'un hazır kutusundaki metin her ekran okuyucu ayarında okunmuyor; Dinlet'te hiç kullanılmamalı.</summary>
+    [Fact]
+    public void Hazir_uyari_kutusu_kullanilmaz()
+    {
+        string? root = AppContext.BaseDirectory;
+        while (root is not null && !File.Exists(Path.Combine(root, "Dinlet.slnx"))) root = Path.GetDirectoryName(root);
+        Assert.NotNull(root);
+        foreach (string file in Directory.GetFiles(Path.Combine(root, "src", "Dinlet"), "*.cs"))
+            Assert.DoesNotContain("MessageBox.Show", File.ReadAllText(file));
+    }
 
     [Fact]
     public void Geri_bildirim_adresi_kisisel_bilgi_tasimaz()

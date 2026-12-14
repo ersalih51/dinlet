@@ -37,7 +37,7 @@ internal sealed class CleanDialog : DialogBase
             return;
         }
         string list = string.Join('\n', _rows.Where(r => r.Box.Checked).Select(r => r.Box.Text.Replace("&&", "&")));
-        if (MessageBox.Show(this, $"Şunlar silinsin mi?\n\n{list}\n\nBu işlem geri alınamaz. Ses dosyalarınıza dokunulmaz.", Text,
-            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes) DialogResult = DialogResult.OK;
+        if (MessageDialog.Ask(this, $"Şunlar silinsin mi?\n\n{list}\n\nBu işlem geri alınamaz. Ses dosyalarınıza dokunulmaz.", Text, no: true))
+            DialogResult = DialogResult.OK;
     }
 }

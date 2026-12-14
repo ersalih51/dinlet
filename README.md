@@ -7,7 +7,7 @@ Dinlet; müzik, sesli kitap, podcast ve internet yayını dinlemek için yapılm
 ## İndirme ve kurulum
 
 1. **[Sürümler sayfasından](https://github.com/ersalih51/dinlet/releases/latest)** adı `Dinlet-` ile başlayıp `-Kurulum.exe` ile biten dosyayı indirin.
-2. Dosyayı açın ve yardımcıyı izleyin. Başka bir program kurmanız gerekmez.
+2. Dosyayı açın ve yardımcıyı izleyin.
 
 Windows 10 (1809 ve sonrası) ya da Windows 11'in 64 bit sürümü gerekir.
 
@@ -28,7 +28,7 @@ Dinlet'in içinde Shift+F1 kullanım kılavuzunu, F1 kısayol listesini açar. K
 
 ## Gizlilik
 
-Dinlet kişisel veri toplamaz ve hiçbir yere bilgi göndermez. İnternete yalnızca sizin açtığınız bağlantılar için bağlanır. Ayarlarınız kendi bilgisayarınızda, `%APPDATA%\Dinlet` klasöründe durur.
+Dinlet kişisel veri toplamaz ve hiçbir yere bilgi göndermez. İnternete yalnızca sizin açtığınız bağlantılar ve isteğe bağlı güncelleme denetimi için bağlanır. Ayarlarınız kendi bilgisayarınızda, `%APPDATA%\Dinlet` klasöründe durur.
 
 ## Kaldırma
 

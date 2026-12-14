@@ -58,6 +58,12 @@ public sealed class Settings
     public bool AnnounceBackground { get; set; } = true;
     /// <summary>Pencere öteki pencerelerin üstünde dursun mu.</summary>
     public bool AlwaysOnTop { get; set; }
+    /// <summary>Günde bir kez yeni sürüme bakılsın mı. Kapalıyken Dinlet bunun için hiç bağlanmaz.</summary>
+    public bool CheckUpdates { get; set; }
+    /// <summary>Kendiliğinden yapılan son denetimin günü.</summary>
+    public string? LastUpdateCheck { get; set; }
+    /// <summary>GitHub'da görülen son sürüm; aynısı ikinci kez haber verilmez.</summary>
+    public string? FoundVersion { get; set; }
     /// <summary>Parça adı olarak dosyanın içindeki etiket mi kullanılsın.</summary>
     public bool UseTags { get; set; } = true;
     /// <summary>Radyoda şarkı değişince adı söylensin mi. Açıkken yayına arada bir ikinci kez bağlanılır.</summary>
@@ -75,10 +81,10 @@ public sealed class Settings
     public string? LastFolder { get; set; }
     /// <summary>Radyo kayıtlarının klasörü; boşsa Müzik klasöründeki "Dinlet Kayıtları".</summary>
     public string? RecordFolder { get; set; }
-    public bool ExplorerMenu { get; set; }
-    /// <summary>"Birlikte aç" listesinde görünsün mü. Boşsa kullanıcıya henüz sorulmamıştır.</summary>
+    /// <summary>Dosyaların bağlam menüsünde görünsün mü. Kullanıcı kaldırmadıkça görünür; açılışta sorulmaz.</summary>
+    public bool ExplorerMenu { get; set; } = true;
+    /// <summary>"Birlikte aç" listesinde görünsün mü. Boşsa bağlam menüsü ayarına uyar.</summary>
     public bool? OpenWith { get; set; }
-    public bool ExplorerMenuAsked { get; set; }
 
     /// <summary>Bağlantıyı başa, sabitlenmişlerin altına koyar; sabitlenmiş olanın yeri değişmez.</summary>
     public void RememberLink(string address, string name)
@@ -126,11 +132,11 @@ public sealed class Settings
     /// <summary>Yedekteki ayarları alır. Windows'a yapılan kayıtlar ve açık listenin yeri bu bilgisayarın durumudur; yedekten değişmez.</summary>
     public void CopyFrom(Settings other)
     {
-        (bool menu, bool? openWith, bool asked) = (ExplorerMenu, OpenWith, ExplorerMenuAsked);
+        (bool menu, bool? openWith) = (ExplorerMenu, OpenWith);
         List<string> places = OpenPlaces;
         foreach (System.Reflection.PropertyInfo p in typeof(Settings).GetProperties())
             if (p.CanWrite) p.SetValue(this, p.GetValue(other));
-        (ExplorerMenu, OpenWith, ExplorerMenuAsked) = (menu, openWith, asked);
+        (ExplorerMenu, OpenWith) = (menu, openWith);
         OpenPlaces = places;
     }
 

@@ -85,8 +85,8 @@ internal sealed class ShortcutsDialog : DialogBase
     private bool Claim(ShortcutEntry entry, Keys key)
     {
         if (_entries.FirstOrDefault(e => e != entry && e.Keys.Contains(key)) is not { } other) return true;
-        if (MessageBox.Show(this, $"{KeyText.Describe(key)} şu anda \"{other.Name}\" işlevinin kısayolu. \"{entry.Name}\" işlevine verilsin mi?",
-            Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return false;
+        if (!MessageDialog.Ask(this, $"{KeyText.Describe(key)} şu anda \"{other.Name}\" işlevinin kısayolu. \"{entry.Name}\" işlevine verilsin mi?",
+            Text)) return false;
         other.Keys = [.. other.Keys.Where(k => k != key)];
         return true;
     }
@@ -109,8 +109,7 @@ internal sealed class ShortcutsDialog : DialogBase
 
     private void ResetAll()
     {
-        if (MessageBox.Show(this, "Bütün kısayollar ilk haline dönsün mü?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-            MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+        if (MessageDialog.Ask(this, "Bütün kısayollar ilk haline dönsün mü?", Text, no: true))
         {
             foreach (ShortcutEntry entry in _entries) entry.Keys = entry.Defaults;
             Refill();

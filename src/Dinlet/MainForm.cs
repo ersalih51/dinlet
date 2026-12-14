@@ -95,12 +95,8 @@ internal sealed partial class MainForm : Form
             _view.Focus();
             StartRunning();
             if (request.Verb == Verb.Play) HandleRequest(request, false);
-            else
-            {
-                AskExplorerMenuOnce();
-                // Windows ile sessizce başladıysa kullanıcı Dinlet'i ilk şimdi açıyor; dosya açmak için gelmediyse çalabilir.
-                if (_toOpen.Count == 0) _player.PlayOnStart();
-            }
+            // Windows ile sessizce başladıysa kullanıcı Dinlet'i ilk şimdi açıyor; dosya açmak için gelmediyse çalabilir.
+            else if (_toOpen.Count == 0) _player.PlayOnStart();
             KeepWindowsCurrent();
         };
     }
@@ -114,6 +110,7 @@ internal sealed partial class MainForm : Form
         _running = true;
         _clock.Start();
         ApplyGlobalKeys(tell: false);
+        StartUpdateClock();
     }
 
     internal PlayerController Player => _player;
@@ -297,10 +294,9 @@ internal sealed partial class MainForm : Form
             if (IsDisposed || number != _openNumber) return;
             if (!found)
             {
-                MessageBox.Show(this, $"Bu {(place.IsList ? "liste" : "klasör")} bulunamadı: {place.Path}\n\n"
+                MessageDialog.Warn(this, $"Bu {(place.IsList ? "liste" : "klasör")} bulunamadı: {place.Path}\n\n"
                     + "Takılı olmayan bir diskteyse önce diski takın. Artık yoksa son açılanlardan çıkarabilirsiniz.",
-                    "Son açılanlar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                AnnounceReturnFromDialog();
+                    "Son açılanlar");
             }
             else if (files is null) LoadPlaylistFile(place.Path, place.Track);
             else
@@ -358,20 +354,7 @@ internal sealed partial class MainForm : Form
         _openSoon.Start();
     }
 
-    private WindowsIntegration Windows => _windows ??= new WindowsIntegration(Environment.ProcessPath!, _dataFolder);
-
-    private void AskExplorerMenuOnce()
-    {
-        if (_player.Settings.ExplorerMenuAsked) return;
-        _player.Settings.ExplorerMenuAsked = true;
-        DialogResult answer = MessageBox.Show(this,
-            "Dinlet, Windows'ta ses dosyalarının bağlam menüsüne ve \"Birlikte aç\" listesine eklensin mi?\n\n"
-            + "Bunu sonra Araçlar menüsündeki Tercihler penceresinden değiştirebilirsiniz.",
-            "Dinlet'e hoş geldiniz", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-        if (answer == DialogResult.Yes && SetWindows("menu", true)) SetWindows("birlikte-ac", true);
-        _player.Settings.OpenWith ??= false;
-        _player.Save();
-    }
+    private WindowsIntegration Windows => _windows ??= new WindowsIntegration(Environment.ProcessPath!, _dataFolder, Removal.RegistryRoot);
 
     /// <param name="what">
     /// "menu": bağlam menüsü, "birlikte-ac": Birlikte aç listesi ve varsayılan uygulama seçimi, "baslangic": Windows ile
@@ -401,8 +384,7 @@ internal sealed partial class MainForm : Form
         }
         catch (Exception e) when (IsRegistryError(e))
         {
-            MessageBox.Show(ActiveForm ?? this, "Windows ayarı değiştirilemedi: " + e.Message, "Dinlet",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warn(ActiveForm ?? this, "Windows ayarı değiştirilemedi: " + e.Message, "Dinlet");
             return false;
         }
     }
@@ -413,7 +395,7 @@ internal sealed partial class MainForm : Form
     /// <summary>Dinlet.exe taşındıysa ya da yeni sürüm kayıtları değiştirdiyse Windows'taki kayıtları yeniler.</summary>
     private void KeepWindowsCurrent()
     {
-        // "Birlikte aç" sonradan eklendi: bağlam menüsünü daha önce kabul etmiş kullanıcıda o da açılır.
+        // "Birlikte aç" seçilmemişse bağlam menüsüne uyar.
         _player.Settings.OpenWith ??= _player.Settings.ExplorerMenu;
         try
         {
@@ -434,10 +416,10 @@ internal sealed partial class MainForm : Form
         string change = Windows.UsesClassicMenu
             ? "Klasik bağlam menüsü açıldı. Dinlet'in öğeleri dosyaların bağlam menüsünde doğrudan görünecek."
             : "Windows 11'in yeni bağlam menüsü geri geldi. Dinlet'in öğeleri \"Diğer seçenekleri göster\" altında olacak.";
-        if (MessageBox.Show(ActiveForm ?? this, change + " Bu ayar Windows'un bütün bağlam menülerini değiştirir.\n\n"
+        if (!MessageDialog.Ask(ActiveForm ?? this, change + " Bu ayar Windows'un bütün bağlam menülerini değiştirir.\n\n"
                 + "Değişikliğin hemen geçerli olması için Dosya Gezgini yeniden başlatılsın mı? Açık klasör pencereleri kapanır. "
                 + "Hayır derseniz değişiklik bir sonraki oturum açışınızda geçerli olur.",
-                "Dosya Gezgini", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                "Dosya Gezgini")) return;
         await Task.Run(ClassicMenu.RestartExplorer);
         if (IsDisposed) return;
         Form front = OwnedForms.FirstOrDefault(f => f.Visible) ?? this;
@@ -548,8 +530,7 @@ internal sealed partial class MainForm : Form
         catch (Exception e)
         {
             if (IsDisposed || request.IsCancellationRequested) return;
-            MessageBox.Show(this, (e is Dinlet.Core.Audio.AudioOpenException ? e.Message : "Bağlantı açılamadı") + ".", "Bağlantı aç",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warn(this, (e is Dinlet.Core.Audio.AudioOpenException ? e.Message : "Bağlantı açılamadı") + ".", "Bağlantı aç");
         }
     }
 
@@ -579,7 +560,7 @@ internal sealed partial class MainForm : Form
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            MessageBox.Show(this, "Liste açılamadı: " + e.Message, "Liste aç", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warn(this, "Liste açılamadı: " + e.Message, "Liste aç");
         }
     }
 
@@ -606,7 +587,7 @@ internal sealed partial class MainForm : Form
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, "Liste kaydedilemedi: " + e.Message, "Listeyi kaydet", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warn(this, "Liste kaydedilemedi: " + e.Message, "Listeyi kaydet");
         }
     }
 
@@ -671,10 +652,8 @@ internal sealed partial class MainForm : Form
         List<Track> missing = await InBackground(() => PlayerController.FindMissing(all), "Dosyalar denetleniyor");
         if (IsDisposed) return;
         if (missing.Count == 0) { Announcer.Say(this, "Bütün dosyalar yerinde", true); return; }
-        if (MessageBox.Show(this, $"{missing.Count} parçanın dosyası bulunamadı. Bu parçalar listeden kaldırılsın mı?\n\n"
-            + "Dosyalar takılı olmayan bir diskteyse önce diski takın.", "Bulunamayan dosyalar",
-            MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) _player.RemoveTracks(missing);
-        else AnnounceReturnFromDialog();
+        if (MessageDialog.Ask(this, $"{missing.Count} parçanın dosyası bulunamadı. Bu parçalar listeden kaldırılsın mı?\n\n"
+            + "Dosyalar takılı olmayan bir diskteyse önce diski takın.", "Bulunamayan dosyalar")) _player.RemoveTracks(missing);
     }
 
     /// <summary>Delete. Ctrl+A ile bütün liste seçiliyse yanlışlıkla boşaltılmasın diye önce sorulur.</summary>
@@ -687,8 +666,7 @@ internal sealed partial class MainForm : Form
     private void ClearList()
     {
         if (SayIfEmpty()) return;
-        if (MessageBox.Show(this, $"Listedeki {_player.Playlist.Count} parça çıkarılsın mı? Dosyalarınız silinmez.", "Listeyi temizle",
-            MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) _player.Clear();
+        if (MessageDialog.Ask(this, $"Listedeki {_player.Playlist.Count} parça çıkarılsın mı? Dosyalarınız silinmez.", "Listeyi temizle")) _player.Clear();
     }
 
     /// <summary>Alt+E: oynatıcı ile liste arasında gidip gelir.</summary>
@@ -733,10 +711,11 @@ internal sealed partial class MainForm : Form
     /// <summary>Dinlet kendisi bir şey göndermez; yalnızca tarayıcıda GitHub'ın yeni kayıt sayfasını açar.</summary>
     private void SendFeedback()
     {
-        if (MessageBox.Show(this, "Tarayıcınızda Dinlet'in GitHub sayfası açılacak; hatayı ya da önerinizi oraya yazarsınız. "
+        if (!MessageDialog.Ask(this, "Tarayıcınızda Dinlet'in GitHub sayfası açılacak; hatayı ya da önerinizi oraya yazarsınız. "
                 + "Bunun için GitHub hesabınızın olması gerekir ve yazdıklarınızı herkes görebilir.\n\n"
+                + "Geri bildirimleriniz için saliherogul@gmail.com adresine de yazabilirsiniz.\n\n"
                 + "Dinlet ve Windows sürümünüz yazının altına eklenir, başka bilgi eklenmez.\n\nSayfa açılsın mı?",
-                "Geri bildirim gönder", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { AnnounceReturnFromDialog(); return; }
+                "Geri bildirim gönder")) return;
         try { Process.Start(new ProcessStartInfo(FeedbackAddress()) { UseShellExecute = true })?.Dispose(); }
         catch (System.ComponentModel.Win32Exception) { Announcer.Say(this, "Tarayıcı açılamadı", true); }
     }
@@ -767,7 +746,7 @@ internal sealed partial class MainForm : Form
             return;
         }
         if (!saved && e.CloseReason == CloseReason.UserClosing)
-            MessageBox.Show(this, "Ayarlar ve çalma listesi kaydedilemedi.", "Dinlet", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warn(this, "Ayarlar ve çalma listesi kaydedilemedi.", "Dinlet");
     }
 
     protected override void Dispose(bool disposing)
@@ -779,6 +758,8 @@ internal sealed partial class MainForm : Form
             _channel.Dispose();
             _linkRequest?.Cancel();
             _clock.Dispose();
+            _updateStop.Cancel();
+            _updateClock.Dispose();
             _saveSoon.Dispose();
             _addedNotice.Dispose();
             _openSoon.Dispose();

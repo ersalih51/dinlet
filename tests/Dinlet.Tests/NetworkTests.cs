@@ -17,6 +17,7 @@ public sealed class FakeServer : IDisposable
     private readonly byte[] _key = RandomNumberGenerator.GetBytes(16);
     private readonly DateTime _started = DateTime.UtcNow;
     public string Base { get; }
+    public static readonly byte[] Installer = [.. Enumerable.Range(0, 300_000).Select(i => (byte)(i * 7))];
 
     public FakeServer()
     {
@@ -64,6 +65,11 @@ public sealed class FakeServer : IDisposable
                 case "js/player.js": Text("application/javascript", "new Player({file:'" + Base + "canli'});new Player({hls:'" + Base + "canli.m3u8'})"); break;
                 case "dosyali-site": Text("text/html", "<title>Bölüm 5</title><audio controls><source src='a.mp3' type='audio/mpeg'></audio><audio src='yok.mp3'></audio>"); break;
                 case "kodlu-site": Text("text/html;", "<div data-data=\"" + Convert.ToBase64String(Encoding.UTF8.GetBytes("{\"title\":\"oynatıcı\",\"stream\":\"" + Base.Replace("/", "\\/") + "canli\"}")) + "\"></div>"); break;
+                case "surum" or "bozuk-surum":
+                    Text("application/json", "{\"tag_name\":\"2099.1\",\"assets\":[{\"name\":\"Dinlet-2099.1-Ozet.txt\",\"browser_download_url\":\"x\"},{\"name\":\"Dinlet-2099.1-Kurulum.exe\",\"browser_download_url\":\""
+                        + Base + "kurulum\",\"digest\":\"sha256:" + (path == "surum" ? Convert.ToHexStringLower(SHA256.HashData(Installer)) : new string('0', 64)) + "\"}]}");
+                    break;
+                case "kurulum": Bytes("application/octet-stream", Installer); break;
                 case "yok": r.StatusCode = 404; break;
                 case "liste.m3u": Text("audio/x-mpegurl", "#EXTM3U\n#EXTINF:-1,Bir\ncanli\n#EXTINF:-1,İki\na.mp3\nfile:///C:/x.mp3"); break;
                 case "liste.pls": Text("audio/x-scpls", $"[playlist]\nFile1={Base}canli\nTitle1=Pls Radyo"); break;
@@ -207,6 +213,41 @@ public sealed class FakeServer : IDisposable
 
 public class NetworkTests(FakeServer server, ITestOutputHelper log) : IClassFixture<FakeServer>
 {
+    [Fact]
+    public async Task Guncelleme_bulunur_indirilir_ve_dogrulanir()
+    {
+        var updates = new Updates(server.Base + "surum", server.Base);
+        Release release = await updates.LatestAsync();
+        Assert.Equal("2099.1", release.Name);
+        var steps = new List<int>();
+        string file = await updates.DownloadAsync(release, steps.Add);
+        Assert.Equal(FakeServer.Installer, File.ReadAllBytes(file));
+        Assert.Equal(100, steps[^1]);
+
+        // Özeti tutmayan dosya kalmaz.
+        Release wrong = await new Updates(server.Base + "bozuk-surum", server.Base).LatestAsync();
+        await Assert.ThrowsAsync<UpdateException>(() => updates.DownloadAsync(wrong));
+        Assert.False(File.Exists(file));
+        Assert.Empty(Directory.GetDirectories(Path.GetTempPath(), "Dinlet-guncelleme-*"));
+
+        // Başka bir siteyi gösteren adres kabul edilmez.
+        Release foreign = await new Updates(server.Base + "surum").LatestAsync();
+        Assert.Null(foreign.Installer);
+        await Assert.ThrowsAsync<UpdateException>(() => updates.DownloadAsync(foreign));
+        await Assert.ThrowsAsync<UpdateException>(() => new Updates(server.Base + "yok").LatestAsync());
+        await Assert.ThrowsAsync<UpdateException>(() => new Updates(server.Base + "sayfa").LatestAsync());
+        await Assert.ThrowsAsync<UpdateException>(() => new Updates("http://localhost:1/").LatestAsync());
+    }
+
+    [Theory]
+    [InlineData("2026.12.1", "2026.12", true)]
+    [InlineData("2027.1", "2026.12.3", true)]
+    [InlineData("2026.12", "2026.12", false)]
+    [InlineData("2026.12.0", "2026.12", false)]
+    [InlineData("2026.9", "2026.12", false)]
+    [InlineData(null, "2026.12", false)]
+    public void Surumler_dogru_karsilastirilir(string? found, string installed, bool newer) => Assert.Equal(newer, Updates.IsNewer(found, installed));
+
     private static Task<IDecoder> Open(string url) => RemoteSource.OpenAsync(url, CancellationToken.None);
 
     /// <summary>Ses kartı gibi, gerçek zamanlıya yakın aralıklarla okur; sessizlikte bekler.</summary>

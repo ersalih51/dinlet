@@ -21,9 +21,18 @@ internal class InputDialog : DialogBase
         Input.Text = value;
         Input.SelectAll();
         var caption = new Label { Text = label, AccessibleName = Input.AccessibleName, AutoSize = true, Margin = new Padding(0, 0, 0, 4) };
-        TableLayoutPanel body = info is null
-            ? Stack(caption, Input)
-            : Stack(new Label { Text = info, AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(0, 0, 0, 12) }, caption, Input);
+        TableLayoutPanel body;
+        if (info is null) body = Stack(caption, Input);
+        else
+        {
+            TextBox note = Message(info);
+            note.Dock = DockStyle.Top;
+            note.Height = 22;
+            note.ForeColor = Theme.Muted;
+            note.Margin = new Padding(0, 0, 0, 10);
+            body = Stack(note, caption, Input);
+            SayOnOpen(Input, info);
+        }
         Button ok = Theme.DialogButton(accept), cancel = Theme.DialogButton("Va&zgeç", DialogResult.Cancel);
         ok.Click += (_, _) => Accept(DialogResult.OK);
         FlowLayoutPanel buttons = ButtonRow([ok, .. extra, cancel]);
@@ -38,7 +47,7 @@ internal class InputDialog : DialogBase
     protected void Accept(DialogResult result)
     {
         if (_validate(Value) is not { } problem) { DialogResult = result; return; }
-        MessageBox.Show(this, problem, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageDialog.Warn(this, problem, Text);
         Input.Focus();
         Input.SelectAll();
     }

@@ -25,7 +25,7 @@ internal sealed partial class MainForm
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(owner, "Dosya kaydedilemedi: " + e.Message, dialog.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warn(owner, "Dosya kaydedilemedi: " + e.Message, dialog.Title);
         }
     }
 
@@ -43,14 +43,13 @@ internal sealed partial class MainForm
         try { backup = Backup.Load(dialog.FileName); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            MessageBox.Show(owner, e is InvalidDataException ? "Bu dosya Dinlet'in yedeği değil ya da bozuk." : "Dosya okunamadı: " + e.Message,
-                dialog.Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Warn(owner, e is InvalidDataException ? "Bu dosya Dinlet'in yedeği değil ya da bozuk." : "Dosya okunamadı: " + e.Message,
+                dialog.Title);
             return false;
         }
         // Eski sürümlerin dışa aktardığı dosyada yalnızca yer imleri bulunur; o zaman ayarlar değişmez.
-        if (backup.Settings is not null && MessageBox.Show(owner, "Şu anki ayarlarınızın ve kısayollarınızın yerine yedektekiler geçecek.\n"
-                + "Yer imleriniz silinmez, yedektekiler onlara eklenir.\n\nYedek geri yüklensin mi?", dialog.Title,
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return false;
+        if (backup.Settings is not null && !MessageDialog.Ask(owner, "Şu anki ayarlarınızın ve kısayollarınızın yerine yedektekiler geçecek.\n"
+                + "Yer imleriniz silinmez, yedektekiler onlara eklenir.\n\nYedek geri yüklensin mi?", dialog.Title)) return false;
         RestoreBackup(backup);
         return true;
     }
@@ -85,5 +84,6 @@ internal sealed partial class MainForm
         _player.ApplySettings();
         TopMost = _player.Settings.AlwaysOnTop;
         ApplyGlobalKeys(tell: true);
+        CheckQuietly();
     }
 }

@@ -57,7 +57,7 @@ Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 
 [Messages]
 tr.WelcomeLabel1={#Slogan}
-tr.WelcomeLabel2=Bu yardımcı, erişilebilir ve sade ses çalar [name/ver] programını bilgisayarınıza kurar.%n%nBaşka bir program kurmanız gerekmez. Önceki bir sürümün üstüne kurarsanız ayarlarınız, çalma listeniz ve yer imleriniz korunur.%n%nDinlet açıksa kurulum sırasında kapatılır.
+tr.WelcomeLabel2=Bu yardımcı, erişilebilir ve sade ses çalar [name/ver] programını bilgisayarınıza kurar.%n%nÖnceki bir sürümün üstüne kurarsanız ayarlarınız, çalma listeniz ve yer imleriniz korunur.%n%nDinlet açıksa kurulum sırasında kapatılır.
 tr.ReadyLabel2a=Kuruluma başlamak için Kur, seçimlerinizi değiştirmek için Önceki düğmesine basın.
 tr.ReadyLabel2b=Kuruluma başlamak için Kur düğmesine basın.
 tr.FinishedHeadingLabel=Dinlet kuruldu
@@ -277,8 +277,6 @@ function SetTimer(Pencere: HWND; Kimlik, Sure, Islev: LongWord): LongWord;
   external 'SetTimer@user32.dll stdcall';
 function KillTimer(Pencere: HWND; Kimlik: LongWord): Longint;
   external 'KillTimer@user32.dll stdcall';
-function MessageBox(Sahip: HWND; Metin, Baslik: String; Tur: Cardinal): Integer;
-  external 'MessageBoxW@user32.dll stdcall';
 function GetForegroundWindow(): HWND;
   external 'GetForegroundWindow@user32.dll stdcall';
 function GetWindowThreadProcessId(Pencere: HWND; Islem: Longint): Cardinal;
@@ -291,12 +289,6 @@ function SetForegroundWindow(Pencere: HWND): Longint;
   external 'SetForegroundWindow@user32.dll stdcall';
 function BringWindowToTop(Pencere: HWND): Longint;
   external 'BringWindowToTop@user32.dll stdcall';
-function GetFocus(): HWND;
-  external 'GetFocus@user32.dll stdcall';
-function SetFocus(Pencere: HWND): HWND;
-  external 'SetFocus@user32.dll stdcall';
-function GetDlgItem(Pencere: HWND; Kimlik: Integer): HWND;
-  external 'GetDlgItem@user32.dll stdcall';
 
 // ---- Son sayfanın okunması ----
 
@@ -339,27 +331,6 @@ end;
 
 // ---- Kaldırma ----
 
-const
-  SoruBasligi = 'Dinlet''i kaldır';
-
-var
-  SoruZamanlayici: LongWord;
-
-// Soru öne geldiği halde hiçbir düğmesinde odak olmayabiliyordu; odak Evet'e verilir.
-procedure SoruOdagi(Pencere: HWND; Ileti: LongWord; Kimlik: LongWord; Zaman: LongWord);
-var
-  Kutu, Evet: HWND;
-begin
-  Kutu := FindWindowByWindowName(SoruBasligi);
-  if Kutu = 0 then
-    Exit;
-  KillTimer(0, SoruZamanlayici);
-  SetForegroundWindow(Kutu);
-  Evet := GetDlgItem(Kutu, 6); // IDYES
-  if (Evet <> 0) and (GetFocus() <> Evet) then
-    SetFocus(Evet);
-end;
-
 // Yönetici haklı kaldırma ayrı bir süreçte sürer ve Windows onun penceresini öne almaz; o an öndeki pencerenin
 // iş parçacığına kısa süre bağlanınca alınabiliyor.
 procedure OneGetir(Pencere: HWND);
@@ -393,13 +364,8 @@ begin
   if not UninstallSilent then
   begin
     OneGetir(UninstallProgressForm.Handle);
-    SoruZamanlayici := SetTimer(0, 0, 100, CreateCallback(@SoruOdagi));
-    // MB_YESNO 4, MB_ICONQUESTION 0x20, MB_SETFOREGROUND 0x10000, MB_TOPMOST 0x40000; ilk düğme Evet varsayılandır. IDYES 6.
-    Silinsin := MessageBox(UninstallProgressForm.Handle,
-      'Dinlet ayarlarınız, çalma listeniz ve yer imleriniz de silinsin mi?' + #13#10#13#10 +
-      'Dinlet''i yeniden kurmayı düşünüyor ve bunları saklamak istiyorsanız Hayır deyin. Ses dosyalarınıza ve yayın kayıtlarınıza dokunulmaz.',
-      SoruBasligi, $4 or $20 or $10000 or $40000) = 6;
-    KillTimer(0, SoruZamanlayici);
+    // Soruyu Dinlet'in kendisi sorar: Windows'un kutusundaki metin her ekran okuyucu ayarında okunmuyor. 6: Evet.
+    Silinsin := Exec(ExpandConstant('{app}\{#Exe}'), '--kaldir-sor', '', SW_SHOWNORMAL, ewWaitUntilTerminated, Kod) and (Kod = 6);
   end;
   Komut := '--kaldir';
   if Silinsin then

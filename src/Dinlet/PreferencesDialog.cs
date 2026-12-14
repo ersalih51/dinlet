@@ -69,7 +69,7 @@ internal sealed class PreferencesDialog : DialogBase
         }
 
         AddPage("Genel", [
-            Check("Parça adlarını dosya &etiketlerinden al, sanatçı ve şarkı adı", () => settings.UseTags, v => settings.UseTags = v),
+            Check("Parça adlarını dosya &etiketlerinden al", () => settings.UseTags, v => settings.UseTags = v),
             Check("&Windows bağlam menüsünde göster", () => settings.ExplorerMenu, v => ChangeWindows("menu", settings.ExplorerMenu, v)),
             // Windows 10'da yeni menü yoktur; Dinlet'in öğeleri zaten doğrudan görünür.
             .. ClassicMenu.IsSupported ? [WindowsCheck("&Dinlet menülerine doğrudan ulaşmak için klasik bağlam menüsünü kullan", "klasik")] : Array.Empty<Control>(),
@@ -77,6 +77,7 @@ internal sealed class PreferencesDialog : DialogBase
             WindowsCheck("Windows açılınca Dinlet'i &sistem tepsisinde başlat", "baslangic"),
             Check("Pencere &kapatılınca Dinlet arka planda çalışsın", () => settings.RunInBackground, v => settings.RunInBackground = v),
             Check("Pencereyi &her zaman üstte tut", () => settings.AlwaysOnTop, v => settings.AlwaysOnTop = v),
+            Check("Güncellemeleri &otomatik denetle", () => settings.CheckUpdates, v => settings.CheckUpdates = v),
             LinkButton("&Varsayılan ses çalar olarak seç...", () =>
             {
                 // Windows, varsayılan uygulamanın yalnızca kendi ayarlarından seçilmesine izin verir.

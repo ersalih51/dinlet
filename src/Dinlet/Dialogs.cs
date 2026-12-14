@@ -71,6 +71,41 @@ internal class DialogBase : Form
         return pair;
     }
 
+    /// <summary>
+    /// Pencerede duran açıklama. Seçilip kopyalanabilir ama Tab ile üzerine gelinmez. Çok satırlı kutu olduğu için NVDA
+    /// onu pencere açılırken kendiliğinden okumaz; okunması SayOnOpen'ın işidir, böylece iki kez duyulmaz.
+    /// </summary>
+    protected TextBox Message(string text) => new()
+    {
+        Text = text.Replace("\n", "\r\n"),
+        AccessibleName = "Açıklama",
+        ReadOnly = true,
+        Multiline = true,
+        TabStop = false,
+        BorderStyle = BorderStyle.None,
+        BackColor = Theme.Back,
+        ForeColor = Theme.Text,
+        Dock = DockStyle.Fill,
+        Margin = Padding.Empty,
+    };
+
+    /// <summary>
+    /// Metni pencere açılırken odaklanan denetimin adına ekler. Ekran okuyucu odağın adını her ayarda okur; pencere
+    /// metnini okuması ise ayara bağlıdır. Odak başka yere geçince ad eski haline döner.
+    /// </summary>
+    protected static void SayOnOpen(Control first, string text)
+    {
+        string? own = first.AccessibleName;
+        text = OneLine(text);
+        if (!".!?".Contains(text[^1])) text += ".";
+        first.AccessibleName = text + " " + (own ?? first.Text.Replace("&", ""));
+        first.Leave += (_, _) => first.AccessibleName = own;
+    }
+
+    /// <summary>Satır sonları sesli okumada duraklama olsun: cümle bitmişse boşluk, bitmemişse virgül.</summary>
+    internal static string OneLine(string text) =>
+        System.Text.RegularExpressions.Regex.Replace(text.Trim(), @"([.,:;!?])?\s*\n\s*", m => m.Groups[1].Success ? m.Groups[1].Value + " " : ", ");
+
     protected static FlowLayoutPanel ButtonRow(params Button[] buttons)
     {
         var row = new FlowLayoutPanel
@@ -274,7 +309,7 @@ internal sealed class TimeDialog : DialogBase
             DialogResult = DialogResult.OK;
             return;
         }
-        MessageBox.Show(this, problem, "Zamana atla", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageDialog.Warn(this, problem, "Zamana atla");
         _time.Focus();
         _time.SelectAll();
     }

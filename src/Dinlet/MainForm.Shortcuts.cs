@@ -92,8 +92,8 @@ internal sealed partial class MainForm
                 if (!_global.Register(key, run, false)) taken.Add("Klavyedeki " + KeyText.Describe(key).ToLower());
         }
         if (!tell || taken.Count == 0) return;
-        MessageBox.Show(ActiveForm ?? this, "Şu genel kısayolları başka bir program kullanıyor:\n" + string.Join('\n', taken)
-            + "\n\nGenel kısayolları özelleştirerek başka tuşlar seçebilirsiniz.", "Dinlet", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        MessageDialog.Warn(ActiveForm ?? this, "Şu genel kısayolları başka bir program kullanıyor:\n" + string.Join('\n', taken)
+            + "\n\nGenel kısayolları özelleştirerek başka tuşlar seçebilirsiniz.", "Dinlet");
     }
 
     private void OnGlobalKey(int id)

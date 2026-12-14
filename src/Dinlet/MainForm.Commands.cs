@@ -7,7 +7,7 @@ internal sealed partial class MainForm
 {
     private const Keys Ctrl = Keys.Control, Shift = Keys.Shift, Alt = Keys.Alt;
 
-    private const string RecordText = "Canlı &yayını kaydet";
+    private const string RecordText = "Canlı &yayını kaydet", UpdateText = "Gü&ncellemeleri denetle...";
 
     private readonly Dictionary<string, Command> _commands = [];
     private readonly Dictionary<Keys, Command> _shortcuts = [];
@@ -22,12 +22,12 @@ internal sealed partial class MainForm
         // Dosya
         Define("dosya-ac", "&Dosya aç...", [Keys.L, Ctrl | Keys.O, Keys.NumPad0], () => ChooseFiles(false));
         Define("klasor-ac", "&Klasör aç...", [Shift | Keys.L], () => ChooseFolder(false));
-        Define("dosya-ekle", "&Listeye dosya ekle...", [Ctrl | Keys.E], () => ChooseFiles(true));
-        Define("klasor-ekle", "Listeye klasö&r ekle...", [Ctrl | Shift | Keys.E], () => ChooseFolder(true));
         Define("baglanti-ac", "&Bağlantı aç...", [Ctrl | Keys.L], OpenLink);
         Define("liste-ac", "Liste &aç...", [Ctrl | Shift | Keys.O], OpenPlaylistFile);
-        Define("son-acilanlar", "&Son açılanlar...", [Keys.H], ShowRecent);
+        Define("dosya-ekle", "&Listeye dosya ekle...", [Ctrl | Keys.E], () => ChooseFiles(true));
+        Define("klasor-ekle", "Listeye klasö&r ekle...", [Ctrl | Shift | Keys.E], () => ChooseFolder(true));
         Define("liste-kaydet", "Listeyi ka&ydet...", [Ctrl | Keys.S], SavePlaylistFile);
+        Define("son-acilanlar", "&Son açılanlar...", [Keys.H], ShowRecent);
         // Alt+F4 burada yok: onu Windows pencereye kapatma isteği olarak gönderir, ne olacağı tercihe bağlıdır.
         Define("cikis", "&Çıkış", [Ctrl | Keys.Q], Exit, name: "Dinlet'i tamamen kapat");
 
@@ -77,8 +77,8 @@ internal sealed partial class MainForm
         Define("ara", "Listede &ara...", [Keys.J, Ctrl | Keys.F], ShowSearch);
         Define("yer-imi-ekle", "Yer imi &ekle...", [Keys.Y], AddBookmark);
         Define("yer-imleri", "Yer imleri &listesi...", [Ctrl | Keys.Y], ShowBookmarks);
-        Define("sonraki-yer-imi", "&Sonraki yer imi", [Keys.PageDown], () => _player.StepBookmark(true));
         Define("onceki-yer-imi", "&Önceki yer imi", [Keys.PageUp], () => _player.StepBookmark(false));
+        Define("sonraki-yer-imi", "&Sonraki yer imi", [Keys.PageDown], () => _player.StepBookmark(true));
         Define("karistir", "&Karıştır", [Keys.S], _player.ToggleShuffle, () => _player.Playlist.Shuffle);
         Define("tekrar", "Sonraki kipe &geç", [Keys.R], _player.CycleRepeat, name: "Tekrar kipini değiştir");
         Define("ilk-kayit", "&İlk parçaya git", [Ctrl | Keys.Z], () => _player.Jump(-1_000_000_000));
@@ -116,6 +116,8 @@ internal sealed partial class MainForm
         // Yardım
         Define("kisayollar", "&Kısayol listesi", [Keys.F1], () => ShowPage("Kısayol listesi", ShortcutList()));
         Define("kilavuz", "K&ullanım kılavuzu", [Shift | Keys.F1], () => ShowPage("Kullanım kılavuzu", Guide()));
+        Define("guncelleme", UpdateText, [Ctrl | Shift | Keys.U], CheckUpdates,
+            menuText: () => KnownUpdate is { } version ? $"Yeni sürümü kur: Di&nlet {version}..." : UpdateText);
         Define("geri-bildirim", "&Geri bildirim gönder...", [Ctrl | Shift | Keys.F1], SendFeedback);
         Define("hakkinda", "&Hakkında", [Ctrl | Keys.F1], () => ShowText("Dinlet hakkında", AboutText));
     }
@@ -165,13 +167,13 @@ internal sealed partial class MainForm
         ambience.Tag = () => _player.AmbienceOn ? $"Arka &plan sesi: {_player.AmbienceName?.Replace("&", "&&")}" : "Arka &plan sesi";
 
         _menu.Items.AddRange([
-            Group("&Dosya", "dosya-ac", "klasor-ac", "son-acilanlar", null, "dosya-ekle", "klasor-ekle", null,
-                "baglanti-ac", null, "liste-ac", "liste-kaydet", null, "cikis"),
+            Group("&Dosya", "dosya-ac", "klasor-ac", "baglanti-ac", "liste-ac", null, "dosya-ekle", "klasor-ekle", null,
+                "liste-kaydet", "son-acilanlar", null, "cikis"),
             Group("&Oynat", "onceki", "cal", "cal-duraklat", "duraklat", "durdur", "sonraki", null,
                 "seciliyi-cal", "yavasca-durdur", "bitince-dur", null,
-                Group("&İleri sar", "ileri-5sn", "ileri-30sn", "ileri-1dk", "ileri-5dk", "ileri-10dk"),
                 Group("&Geri sar", "geri-5sn", "geri-30sn", "geri-1dk", "geri-5dk", "geri-10dk"),
-                "zamana-atla", Group("Yer i&mleri", "yer-imi-ekle", "yer-imleri", null, "sonraki-yer-imi", "onceki-yer-imi"), null,
+                Group("&İleri sar", "ileri-5sn", "ileri-30sn", "ileri-1dk", "ileri-5dk", "ileri-10dk"),
+                "zamana-atla", Group("Yer i&mleri", "yer-imi-ekle", "yer-imleri", null, "onceki-yer-imi", "sonraki-yer-imi"), null,
                 speed, null, "ses-ac", "ses-kis", null, "sure-soyle", "ad-soyle"),
             Group("&Liste", "listeye-git", "ara", null,
                 Group("So&nra çalacaklar", "siraya-al", "sirayi-soyle", "sirayi-bosalt"), null, "karistir", repeat, null,
@@ -180,7 +182,7 @@ internal sealed partial class MainForm
                 "kaldir", "bulunamayanlar", "temizle", null, "dosya-konumu", "bilgiler"),
             Group("E&fektler", ["ekolayzer", .. Effect.All.Select(EffectGroup), "mono", balance, null, ambience, null, "efektleri-soyle", "efektleri-kapat"]),
             Group("&Araçlar", "yayini-kaydet", sleep, null, "kisayol-ayar", "tercihler"),
-            Group("&Yardım", "kisayollar", "kilavuz", null, "geri-bildirim", "hakkinda"),
+            Group("&Yardım", "kisayollar", "kilavuz", null, "guncelleme", "geri-bildirim", "hakkinda"),
         ]);
         ApplyShortcuts();
         foreach (ToolStripItem item in _menu.Items) _ = item.AccessibilityObject; // bkz. ToItem
@@ -323,7 +325,7 @@ internal sealed partial class MainForm
 
         Erişilebilir, sade ses çalar.
 
-        Dinlet kişisel veri toplamaz. İnternete yalnızca sizin açtığınız bağlantılar için bağlanır.
+        Dinlet kişisel veri toplamaz. İnternete yalnızca sizin açtığınız bağlantılar ve güncelleme denetimi için bağlanır.
 
         Kullanılan açık kaynak kitaplıklar:
         NAudio, MIT lisansı

@@ -180,8 +180,8 @@ Sonuna kadar dinlenen parça bir dahaki sefere baştan başlar. Seçtiğiniz sü
 ## Yer imleri
 
 - Y: Tuşa bastığınız yere yer imi ekler. Ad kutusu hazır dolu gelir; Enter'a basabilir ya da yeni bir ad yazabilirsiniz.
-- Page Down: Sonraki yer imine gider.
 - Page Up: Önceki yer imine gider.
+- Page Down: Sonraki yer imine gider.
 - Ctrl+Y: Yer imleri listesini açar.
 
 ### Yer imleri listesi
@@ -405,7 +405,7 @@ Enter kaydedip kapatır, Escape değişiklikleri bırakıp kapatır. Uygula dü�
 
 ## Kategoriler
 
-- Genel: Parça adları, Windows'taki menüler, Windows ile başlatma, arka planda çalışma ve varsayılan ses çalar.
+- Genel: Parça adları, Windows'taki menüler, Windows ile başlatma, arka planda çalışma, otomatik güncelleme denetimi ve varsayılan ses çalar.
 - Oynatma: Açılınca çalmaya başlama, kaldığı yeri hatırlama, parçalar arası geçiş, ses çıkış aygıtı, ses adımı, hız ve kayıt klasörü.
 - Erişilebilirlik: Dinlet'in kendiliğinden neleri söyleyeceği.
 - Kısayollar: Kısayolları değiştirme ve başka pencereler öndeyken çalışan kısayollar.
@@ -467,7 +467,7 @@ Klavyenizde çal, sonraki ve önceki tuşları varsa aynı kategoriden onları d
 
 ## Windows bağlam menüsü
 
-Tercihler penceresinin Genel kategorisinde "Windows bağlam menüsünde göster" açıkken, Dosya Gezgini'nde bir ses dosyasının ya da içinde ses dosyası olan bir klasörün bağlam menüsünde iki öğe bulunur:
+Tercihler penceresinin Genel kategorisinde "Windows bağlam menüsünde göster" kutusu kurulumdan sonra işaretlidir. Açıkken Dosya Gezgini'nde bir ses dosyasının ya da içinde ses dosyası olan bir klasörün bağlam menüsünde iki öğe bulunur:
 
 - Dinlet ile yürüt: Yeni liste açıp hemen çalar.
 - Dinlet çalma listesine ekle: Dinlet penceresini açmadan listenin sonuna ekler ve bir Windows bildirimiyle haber verir.
@@ -490,7 +490,9 @@ Uygulama tuşunun hep klasik menüyü açmasını isterseniz Tercihler penceresi
 
 ## Güncelleme ve kaldırma
 
-Yeni bir sürüm çıkınca kurulum dosyasını açmanız yeterlidir; eskisini kaldırmanız gerekmez. Ayarlarınız, çalma listeniz ve yer imleriniz korunur.
+Yardım menüsündeki "Güncellemeleri denetle" ya da Ctrl+Shift+U yeni sürüm olup olmadığına bakar. Varsa sorar; Evet derseniz kurulum dosyasını indirir, doğrular ve açar. Eskisini kaldırmanız gerekmez. Ayarlarınız, çalma listeniz ve yer imleriniz korunur.
+
+Tercihler penceresinin Genel kategorisinde "Güncellemeleri otomatik denetle" kutusunu işaretlerseniz Dinlet günde bir kez kendisi bakar. Yeni sürüm bulunca bir kez haber verir ve menüdeki öğenin adı "Yeni sürümü kur" olur. Siz istemeden bir şey indirmez.
 
 Dinlet'i Windows ayarlarının Yüklü uygulamalar bölümünden kaldırabilirsiniz. Ayarlarınızın, çalma listenizin ve yer imlerinizin de silinip silinmeyeceği sorulur. Yeniden kurmayı düşünüyorsanız Hayır deyin. Ses dosyalarınıza ve yayın kayıtlarınıza dokunulmaz.
 
@@ -498,12 +500,14 @@ Dinlet'i Windows ayarlarının Yüklü uygulamalar bölümünden kaldırabilirsi
 
 Yardım menüsündeki "Geri bildirim gönder" ya da Ctrl+Shift+F1 tarayıcınızda Dinlet'in GitHub sayfasını açar. Hatayı ya da önerinizi oraya yazıp gönderirsiniz. Bunun için GitHub hesabı gerekir ve yazdıklarınızı herkes görebilir. Dinlet ile Windows'un sürümü yazının altına eklenir, başka bilgi eklenmez.
 
+Geri bildirimleriniz için saliherogul@gmail.com adresine de yazabilirsiniz.
+
 ## Desteklenen dosyalar
 
 MP3, FLAC, WAV, M4A, M4B, M4R, AAC, OGG, OPUS, WMA, MP2 ve AIFF.
 
 ## Gizlilik
 
-Dinlet kişisel veri toplamaz. İnternete yalnızca sizin açtığınız bağlantılar ve listelerinizdeki yayınlar için bağlanır. Bir site adresi yazarsanız yayını bulmak için o sayfaya ve sayfanın gösterdiği oynatıcı ve yayın adreslerine de bakar.
+Dinlet kişisel veri toplamaz. İnternete yalnızca sizin açtığınız bağlantılar ve listelerinizdeki yayınlar için bağlanır. Güncelleme denetimi de GitHub'a bağlanır; bunu yalnızca siz isteyince ya da otomatik denetlemeyi açtıysanız yapar. Bir site adresi yazarsanız yayını bulmak için o sayfaya ve sayfanın gösterdiği oynatıcı ve yayın adreslerine de bakar.
 
 Ayarlarınız, çalma listeniz, yer imleriniz, son açtıklarınız, son bağlantılarınız ve kaldığınız yerler yalnızca kendi bilgisayarınızda saklanır.

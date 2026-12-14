@@ -11,22 +11,41 @@ namespace Dinlet;
 /// </summary>
 internal static class Removal
 {
-    public const string QuitArgument = "--kapat", RemoveArgument = "--kaldir", DataArgument = "--ayarlar", AllUsersArgument = "--tum";
+    public const string QuitArgument = "--kapat", RemoveArgument = "--kaldir", DataArgument = "--ayarlar", AllUsersArgument = "--tum",
+        AskArgument = "--kaldir-sor";
+
+    /// <summary>Kaldırma sorusuna Evet denince programın çıkış kodu. Başka her kod "ayarlar kalsın" demektir.</summary>
+    private const int Yes = 6;
 
     private const string ProfileList = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList";
 
     /// <summary>Açık Dinlet bu olayla kapanır. İleti kanalı yetmez: yönetici haklı kurulum oraya bağlanamıyor.</summary>
     public static string QuitEventName(string instanceKey) => @"Local\Dinlet.Kapat." + instanceKey;
 
+    /// <summary>Sınamalar gerçek Windows kayıtlarına dokunmasın diye başka bir yer gösterilebilir.</summary>
+    internal static string RegistryRoot => Environment.GetEnvironmentVariable("DINLET_KAYIT") is { Length: > 0 } custom ? custom : "Software";
+
     /// <returns>Komut kurulum programından geldiyse ve yapıldıysa true.</returns>
     public static bool Handle(string[] args, string mutexName, Storage storage)
     {
+        if (args is [AskArgument])
+        {
+            Program.InitializeUi();
+            if (AskAboutData()) Environment.ExitCode = Yes;
+            return true;
+        }
         if (args is not [QuitArgument or RemoveArgument, ..]) return false;
         Quit(mutexName, storage);
         if (args[0] == RemoveArgument)
             Remove(storage, args.Contains(DataArgument), args.Contains(AllUsersArgument));
         return true;
     }
+
+    /// <summary>Kaldırma programı bunu Dinlet'e sordurur: onun kendi kutusundaki metin her ekran okuyucu ayarında okunmuyor.</summary>
+    private static bool AskAboutData() => MessageDialog.Ask(null,
+        "Dinlet ayarlarınız, çalma listeniz ve yer imleriniz de silinsin mi?\n\n"
+        + "Dinlet'i yeniden kurmayı düşünüyor ve bunları saklamak istiyorsanız Hayır deyin. "
+        + "Ses dosyalarınıza ve yayın kayıtlarınıza dokunulmaz.", "Dinlet'i kaldır");
 
     private static void Quit(string mutexName, Storage storage)
     {
@@ -58,9 +77,10 @@ internal static class Removal
     {
         string exe = Environment.ProcessPath!;
         // Sınamalar gerçek kayıtlara dokunmasın diye başka bir kök gösterebilir.
-        string root = Environment.GetEnvironmentVariable("DINLET_KAYIT") is { Length: > 0 } custom ? custom : "Software";
+        string root = RegistryRoot;
         Try(() => new WindowsIntegration(exe, storage.Folder, root).RemoveEverything());
         RemoveFolder(storage.Folder, withData);
+        Updates.DeleteDownloads();
         if (!allUsers) return;
 
         // Dinlet herkes için kurulmuştu: bilgisayarın öteki kullanıcılarındaki izler de kalkar.
