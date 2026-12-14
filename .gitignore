@@ -1,0 +1,8 @@
+bin/
+obj/
+yayin/
+.vs/
+TestResults/
+kurulum/yayin/
+kurulum/Cikti/
+*.user

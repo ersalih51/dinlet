@@ -1,0 +1,4 @@
+LIBRARY DinletKabuk
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow PRIVATE

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dinlet.Core/Dinlet.Core.csproj" />
+    <Project Path="src/Dinlet/Dinlet.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dinlet.Tests/Dinlet.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Dinlet.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyTitle>Dinlet</AssemblyTitle>
+    <Description>Erişilebilir, sade ses çalar</Description>
+    <SatelliteResourceLanguages>tr</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Dinlet.Core\Dinlet.Core.csproj" />
+    <EmbeddedResource Include="..\..\docs\kullanim-kilavuzu.md" LogicalName="kilavuz" />
+    <EmbeddedResource Include="..\Dinlet.Kabuk\DinletKabuk.dll" LogicalName="kabuk" />
+    <EmbeddedResource Include="Dinlet.ico" LogicalName="simge" />
+    <InternalsVisibleTo Include="Dinlet.Tests" />
+  </ItemGroup>
+</Project>
